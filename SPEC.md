@@ -119,7 +119,7 @@ Findings from a real iPhone backup (sample at `private/MTLibrary.sqlite`):
 Out of scope: UI
 Verify: `dotnet test`. Manual: totals from a real file in `private/` look right, and a few played, partially played and unplayed episodes match the Podcasts app.
 
-### T06: Library, show and episode screens   [todo]
+### T06: Library, show and episode screens   [doing]
 Depends on: T04
 Goal: Browse subscriptions and episodes.
 Acceptance:
@@ -257,3 +257,5 @@ Podcast search, offline downloads, OPML import and export.
 - 2026-12-31: The privacy.apple.com reader follows Apple's documented column names. It hasn't been tried on a real export yet.
 - 2026-12-31: "Next newer episode" means the next one published, even if it is already marked played. Skipping played ones would jump over a whole back catalogue.
 - 2026-12-31: A cued episode stays in the queue until it starts playing.
+- 2026-12-31: Plain http is allowed on both platforms, because some podcast feeds and audio still use it.
+- 2026-12-31: Android cloud backup is off, so the library stays on the device.
