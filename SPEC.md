@@ -84,7 +84,7 @@ Acceptance:
 Out of scope: UI
 Verify: `dotnet test`
 
-### T04: Subscribe and refresh   [todo]
+### T04: Subscribe and refresh   [done]
 Depends on: T02, T03
 Goal: Subscribe to a show by feed URL and keep it up to date.
 Acceptance:
