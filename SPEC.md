@@ -16,7 +16,7 @@ Start each session with:
 ## Product rules
 
 - Autoplay is OFF by default. Playback always stops when an episode ends, even if the queue has items.
-- When an episode ends, the next one is cued for Play or Next: first the queue, then the next newer episode of the last played show, otherwise nothing.
+- When an episode ends, the next one is cued for Play or Next: first the queue, then the next newer episode of the last played show if it hasn't been played, otherwise nothing.
 - With autoplay ON, the cued episode starts automatically.
 - There is no sleep timer.
 - Users can import subscriptions and played status from Apple Podcasts on iOS. Partially played episodes may be imported as unplayed.
@@ -153,13 +153,13 @@ Acceptance:
 Out of scope: reading the Podcasts app directly, which iOS doesn't allow
 Verify: Manual: the owner's real library imports correctly on the device.
 
-### T09: Next-episode selection and queue rules   [todo]
+### T09: Next-episode selection and queue rules   [done]
 Depends on: T04
 Goal: Decide which episode is cued when one ends.
 Acceptance:
 - Queue has items: cue the first queued episode.
-- Queue is empty: cue the next newer episode of the last played show.
-- No newer episode: cue nothing.
+- Queue is empty: cue the next newer episode of the last played show, if it is unplayed or partially played.
+- No newer episode, or it is already played: cue nothing.
 - Autoplay off: never start the cued episode automatically.
 - Queue items can be added, removed and reordered, and survive a restart.
 Out of scope: queue UI
@@ -255,3 +255,5 @@ Podcast search, offline downloads, OPML import and export.
 - 2026-12-31: Importing again never moves an episode backwards (played to unplayed), so it can't undo listening done in SimplePod.
 - 2026-12-31: A followed show whose feed can't be downloaded is still imported, with its played status, and can be refreshed later.
 - 2026-12-31: The privacy.apple.com reader follows Apple's documented column names. It hasn't been tried on a real export yet.
+- 2026-12-31: "Next newer episode" means the next one published. If it is already played, nothing is cued. Later episodes aren't searched, because that could jump over a whole back catalogue.
+- 2026-12-31: A cued episode stays in the queue until it starts playing.
