@@ -73,7 +73,7 @@ Acceptance:
 Out of scope: downloading feeds, storage
 Verify: `dotnet test`
 
-### T03: Local storage   [todo]
+### T03: Local storage   [done]
 Depends on: none
 Goal: Save shows, episodes and played state in SQLite.
 Acceptance:
