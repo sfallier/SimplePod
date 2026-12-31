@@ -96,7 +96,7 @@ Acceptance:
 Out of scope: search, UI, background refresh
 Verify: `dotnet test`
 
-### T05: Apple Podcasts import, parsing and matching   [doing]
+### T05: Apple Podcasts import, parsing and matching   [done]
 Depends on: T04
 Goal: Read an Apple Podcasts export and work out what to import.
 Acceptance:
