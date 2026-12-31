@@ -242,7 +242,7 @@ Verify: Manual: install from TestFlight.
 
 ### Later
 
-Podcast search, offline downloads, OPML import and export.
+Podcast search, offline downloads, OPML import and export, Android backup.
 
 ## Decisions log
 
@@ -258,4 +258,4 @@ Podcast search, offline downloads, OPML import and export.
 - 2026-12-31: "Next newer episode" means the next one published. If it is already played, nothing is cued. Later episodes aren't searched, because that could jump over a whole back catalogue.
 - 2026-12-31: A cued episode stays in the queue until it starts playing.
 - 2026-12-31: Plain http is allowed on both platforms, because some podcast feeds and audio still use it.
-- 2026-12-31: Android cloud backup is off, so the library stays on the device.
+- 2026-12-31: Android cloud backup is off for now, so the library stays on the device. Backup is listed under Later.
