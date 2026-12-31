@@ -106,15 +106,18 @@ Acceptance:
 - Reports matched, unmatched and skipped items. Unmatched played status is kept.
 - Importing the same file twice changes nothing.
 - A missing column or table gives a clear error.
-Notes: Apple reportedly marks a show's back catalogue as played when you follow it. Compare the columns with what the Podcasts app shows before deciding which one means "played", and record the rule in the decisions log.
+- Played status matches what Apple Podcasts shows. From `MTLibrary.sqlite`, `ZPLAYSTATE` alone decides it: 0 is played, 1 is partially played, 2 is unplayed.
+- An episode marked played with no recorded plays is imported as played. An episode with state 2 is unplayed even if it has a play count.
+Notes: Apple reportedly marks a show's back catalogue as played when you follow it. That is kept on purpose.
 
 Findings from a real iPhone backup (sample at `private/MTLibrary.sqlite`):
 - `ZMTPODCAST.ZSUBSCRIBED = 1` marks followed shows. `ZFEEDURL` holds the feed address, and `ZUPDATEDFEEDURL` may hold a newer one.
 - `ZMTEPISODE.ZPODCASTUUID` joins to `ZMTPODCAST.ZUUID`. `ZGUID` is the episode GUID.
-- `ZPLAYSTATE` has the values 0, 1 and 2, which probably mean played, partially played and unplayed. Not confirmed yet.
-- Most episodes with `ZPLAYSTATE = 0` have no play count, which fits the back-catalogue behaviour above. `ZHASBEENPLAYED`, `ZMARKASPLAYED`, `ZLASTDATEPLAYED` and `ZLASTUSERMARKEDASPLAYEDDATE` may help tell them apart.
+- The `ZPLAYSTATE` meanings are inferred from the data: every episode with a `ZLASTUSERMARKEDASPLAYEDDATE` has state 0, and every episode with state 1 has a `ZPLAYHEAD` above zero. Check a few episodes against the Podcasts app during the manual step.
+- Most episodes with state 0 have no play count, which fits the back-catalogue behaviour above.
+- `ZHASBEENPLAYED` and `ZMARKASPLAYED` are empty for followed shows. Don't use them.
 Out of scope: UI
-Verify: `dotnet test`. Manual: totals from a real file in `private/` look right.
+Verify: `dotnet test`. Manual: totals from a real file in `private/` look right, and a few played, partially played and unplayed episodes match the Podcasts app.
 
 ### T06: Library, show and episode screens   [todo]
 Depends on: T04
@@ -246,4 +249,5 @@ Podcast search, offline downloads, OPML import and export.
 - 2026-12-30: C# with .NET MAUI 10. Support ends May 11, 2027, so plan a move to a newer version.
 - 2026-12-30: Android and iOS only. Minimum versions are Android 7.0 (API 24) and iOS 15.
 - 2026-12-30: App ID is `com.sfallier.simplepod`. It can change until the first store or TestFlight upload.
+- 2026-12-30: Imported played status matches Apple Podcasts, including old episodes marked played with no recorded plays.
 - 2026-12-30: One spec file while tasks run in order. Split it if agents start working in parallel.
