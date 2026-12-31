@@ -1,3 +1,5 @@
+using SimplePod.Core.Feeds;
+
 namespace SimplePod.Core.Storage;
 
 public enum PlayState
@@ -28,6 +30,11 @@ public sealed record PlayStatus
         return new PlayStatus(PlayState.PartiallyPlayed, position);
     }
 }
+
+public sealed record EpisodeStatus(string Guid, PlayStatus Status);
+
+/// <param name="Title">Used when the feed is missing and the show is new.</param>
+public sealed record ShowImport(string FeedUrl, string Title, ParsedFeed? Feed, IReadOnlyList<EpisodeStatus> Statuses);
 
 public sealed record Show(
     long Id,

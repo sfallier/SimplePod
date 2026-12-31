@@ -96,7 +96,7 @@ Acceptance:
 Out of scope: search, UI, background refresh
 Verify: `dotnet test`
 
-### T05: Apple Podcasts import, parsing and matching   [todo]
+### T05: Apple Podcasts import, parsing and matching   [doing]
 Depends on: T04
 Goal: Read an Apple Podcasts export and work out what to import.
 Acceptance:
@@ -252,3 +252,6 @@ Podcast search, offline downloads, OPML import and export.
 - 2026-12-30: Imported played status matches Apple Podcasts, including old episodes marked played with no recorded plays.
 - 2026-12-30: One spec file while tasks run in order. Split it if agents start working in parallel.
 - 2026-12-31: CI pins the .NET workload version and Xcode 26.6. Update them together, along with `global.json`.
+- 2026-12-31: Importing again never moves an episode backwards (played to unplayed), so it can't undo listening done in SimplePod.
+- 2026-12-31: A followed show whose feed can't be downloaded is still imported, with its played status, and can be refreshed later.
+- 2026-12-31: The privacy.apple.com reader follows Apple's documented column names. It hasn't been tried on a real export yet.
