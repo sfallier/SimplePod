@@ -107,6 +107,12 @@ Acceptance:
 - Importing the same file twice changes nothing.
 - A missing column or table gives a clear error.
 Notes: Apple reportedly marks a show's back catalogue as played when you follow it. Compare the columns with what the Podcasts app shows before deciding which one means "played", and record the rule in the decisions log.
+
+Findings from a real iPhone backup (sample at `private/MTLibrary.sqlite`):
+- `ZMTPODCAST.ZSUBSCRIBED = 1` marks followed shows. `ZFEEDURL` holds the feed address, and `ZUPDATEDFEEDURL` may hold a newer one.
+- `ZMTEPISODE.ZPODCASTUUID` joins to `ZMTPODCAST.ZUUID`. `ZGUID` is the episode GUID.
+- `ZPLAYSTATE` has the values 0, 1 and 2, which probably mean played, partially played and unplayed. Not confirmed yet.
+- Most episodes with `ZPLAYSTATE = 0` have no play count, which fits the back-catalogue behaviour above. `ZHASBEENPLAYED`, `ZMARKASPLAYED`, `ZLASTDATEPLAYED` and `ZLASTUSERMARKEDASPLAYEDDATE` may help tell them apart.
 Out of scope: UI
 Verify: `dotnet test`. Manual: totals from a real file in `private/` look right.
 
