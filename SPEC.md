@@ -62,7 +62,7 @@ Acceptance:
 Out of scope: signing, releases
 Verify: all jobs pass on the PR
 
-### T02: RSS feed parsing   [todo]
+### T02: RSS feed parsing   [done]
 Depends on: none
 Goal: Turn podcast RSS XML into shows and episodes.
 Acceptance:
