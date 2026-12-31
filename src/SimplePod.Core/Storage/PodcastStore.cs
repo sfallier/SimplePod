@@ -32,8 +32,25 @@ public sealed class PodcastStore
             UNIQUE (show_id, guid)
         );
         CREATE INDEX ix_episodes_show_published ON episodes (show_id, published_ms);
+        """,
+        """
+        CREATE TABLE queue (
+            episode_id INTEGER PRIMARY KEY REFERENCES episodes(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL
+        );
+        CREATE TABLE settings (
+            name TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
         """
     ];
+
+    private const string EpisodeQuery =
+        """
+        SELECT e.id, e.show_id, e.guid, e.title, e.description, e.published_ms, e.duration_ms, e.audio_url, e.in_feed,
+            e.play_state, e.position_ms
+        FROM episodes e
+        """;
 
     private const string ShowQuery =
         """
@@ -166,14 +183,76 @@ public sealed class PodcastStore
     public IReadOnlyList<Episode> GetEpisodes(long showId)
     {
         using var connection = Open();
-        using var command = Command(connection,
-            """
-            SELECT id, show_id, guid, title, description, published_ms, duration_ms, audio_url, in_feed, play_state, position_ms
-            FROM episodes
-            WHERE show_id = $show AND audio_url IS NOT NULL
-            ORDER BY published_ms DESC NULLS LAST, id
-            """,
+        return ReadEpisodes(connection,
+            " WHERE e.show_id = $show AND e.audio_url IS NOT NULL ORDER BY e.published_ms DESC NULLS LAST, e.id",
             ("$show", showId));
+    }
+
+    public Episode? FindEpisode(long episodeId)
+    {
+        using var connection = Open();
+        return ReadEpisodes(connection, " WHERE e.id = $id AND e.audio_url IS NOT NULL", ("$id", episodeId)).SingleOrDefault();
+    }
+
+    /// <summary>Returns the episode of the same show published next after this one.</summary>
+    public Episode? FindNextNewer(Episode episode)
+    {
+        using var connection = Open();
+        return ReadEpisodes(connection,
+            """
+             WHERE e.show_id = $show AND e.audio_url IS NOT NULL AND e.published_ms > $published
+            ORDER BY e.published_ms, e.id LIMIT 1
+            """,
+            ("$show", episode.ShowId), ("$published", episode.PublishedAt?.ToUnixTimeMilliseconds())).SingleOrDefault();
+    }
+
+    public IReadOnlyList<Episode> GetQueue()
+    {
+        using var connection = Open();
+        return ReadEpisodes(connection, " JOIN queue q ON q.episode_id = e.id WHERE e.audio_url IS NOT NULL ORDER BY q.position");
+    }
+
+    public void SaveQueue(IReadOnlyList<long> episodeIds)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        using (var clear = Command(connection, "DELETE FROM queue"))
+        {
+            clear.ExecuteNonQuery();
+        }
+
+        using var insert = Command(connection,
+            "INSERT INTO queue (episode_id, position) VALUES ($id, $position)", ("$id", null), ("$position", null));
+        for (var i = 0; i < episodeIds.Count; i++)
+        {
+            Set(insert, "$id", episodeIds[i]);
+            Set(insert, "$position", i);
+            insert.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+    }
+
+    public string? GetSetting(string name)
+    {
+        using var connection = Open();
+        using var command = Command(connection, "SELECT value FROM settings WHERE name = $name", ("$name", name));
+        return (string?)command.ExecuteScalar();
+    }
+
+    public void SetSetting(string name, string value)
+    {
+        using var connection = Open();
+        using var command = Command(connection,
+            "INSERT INTO settings (name, value) VALUES ($name, $value) ON CONFLICT (name) DO UPDATE SET value = excluded.value",
+            ("$name", name), ("$value", value));
+        command.ExecuteNonQuery();
+    }
+
+    private static List<Episode> ReadEpisodes(
+        SqliteConnection connection, string suffix, params (string Name, object? Value)[] parameters)
+    {
+        using var command = Command(connection, EpisodeQuery + suffix, parameters);
         using var reader = command.ExecuteReader();
         var episodes = new List<Episode>();
         while (reader.Read())

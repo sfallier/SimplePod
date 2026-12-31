@@ -168,6 +168,20 @@ public sealed class PodcastStoreTests : IDisposable
     }
 
     [Fact]
+    public void UpgradesAVersion1LibraryWithoutLosingData()
+    {
+        var show = store.SaveFeed(FeedUrl, Feed("Show", Episode("a")));
+        store.SetPlayStatus(show.Id, "a", PlayStatus.Played);
+        database.Execute("DROP TABLE queue; DROP TABLE settings; PRAGMA user_version = 1");
+
+        var upgraded = new PodcastStore(database.FilePath);
+
+        Assert.Equal(PlayStatus.Played, upgraded.GetEpisodes(show.Id).Single().Status);
+        Assert.Empty(upgraded.GetQueue());
+        Assert.Null(upgraded.GetSetting("anything"));
+    }
+
+    [Fact]
     public void RefusesALibraryFromANewerVersion()
     {
         database.Execute($"PRAGMA user_version = {PodcastStore.SchemaVersion + 1}");

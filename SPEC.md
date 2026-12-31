@@ -153,7 +153,7 @@ Acceptance:
 Out of scope: reading the Podcasts app directly, which iOS doesn't allow
 Verify: Manual: the owner's real library imports correctly on the device.
 
-### T09: Next-episode selection and queue rules   [todo]
+### T09: Next-episode selection and queue rules   [done]
 Depends on: T04
 Goal: Decide which episode is cued when one ends.
 Acceptance:
@@ -255,3 +255,5 @@ Podcast search, offline downloads, OPML import and export.
 - 2026-12-31: Importing again never moves an episode backwards (played to unplayed), so it can't undo listening done in SimplePod.
 - 2026-12-31: A followed show whose feed can't be downloaded is still imported, with its played status, and can be refreshed later.
 - 2026-12-31: The privacy.apple.com reader follows Apple's documented column names. It hasn't been tried on a real export yet.
+- 2026-12-31: "Next newer episode" means the next one published, even if it is already marked played. Skipping played ones would jump over a whole back catalogue.
+- 2026-12-31: A cued episode stays in the queue until it starts playing.
