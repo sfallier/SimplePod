@@ -51,7 +51,7 @@ iOS apps need a Mac or macOS CI to build and run.
 
 ## Tasks
 
-### T01: Continuous integration   [todo]
+### T01: Continuous integration   [done]
 Depends on: none
 Goal: Every push and PR is built and tested on GitHub Actions.
 Acceptance:
@@ -251,3 +251,4 @@ Podcast search, offline downloads, OPML import and export.
 - 2026-12-30: App ID is `com.sfallier.simplepod`. It can change until the first store or TestFlight upload.
 - 2026-12-30: Imported played status matches Apple Podcasts, including old episodes marked played with no recorded plays.
 - 2026-12-30: One spec file while tasks run in order. Split it if agents start working in parallel.
+- 2026-12-31: CI pins the .NET workload version and Xcode 26.6. Update them together, along with `global.json`.
