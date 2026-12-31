@@ -47,11 +47,29 @@ public sealed class PlaybackQueueTests : IDisposable
     }
 
     [Fact]
-    public void NextNewerEpisodeIsCuedEvenIfPlayed()
+    public void NothingIsCuedWhenTheNextNewerEpisodeIsPlayed()
     {
+        queue.Autoplay = true;
         store.SetPlayStatus(a2.ShowId, a2.Guid, PlayStatus.Played);
 
+        Assert.Equal(new NextUp(null, false), queue.OnEnded(a1));
+    }
+
+    [Fact]
+    public void PartiallyPlayedNextNewerEpisodeIsCued()
+    {
+        store.SetPlayStatus(a2.ShowId, a2.Guid, PlayStatus.PartiallyPlayed(TimeSpan.FromMinutes(5)));
+
         Assert.Equal("a2", queue.OnEnded(a1).Episode?.Guid);
+    }
+
+    [Fact]
+    public void QueuedEpisodeIsCuedEvenIfPlayed()
+    {
+        store.SetPlayStatus(b1.ShowId, b1.Guid, PlayStatus.Played);
+        queue.Add(b1);
+
+        Assert.Equal("b1", queue.OnEnded(a1).Episode?.Guid);
     }
 
     [Fact]
