@@ -88,7 +88,7 @@ public sealed class PodcastLibrary(HttpClient http, PodcastStore store)
                 : throw new FeedUnavailableException("That isn't a valid web address.");
     }
 
-    private async Task<ParsedFeed> DownloadAsync(string url, CancellationToken cancellationToken)
+    internal async Task<ParsedFeed> DownloadAsync(string url, CancellationToken cancellationToken)
     {
         try
         {

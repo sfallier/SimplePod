@@ -10,7 +10,7 @@ public sealed class TempDatabase : IDisposable
 
     public void Execute(string sql)
     {
-        using var connection = new SqliteConnection($"Data Source={FilePath}");
+        using var connection = new SqliteConnection($"Data Source={FilePath};Pooling=False");
         connection.Open();
         using var command = connection.CreateCommand();
         command.CommandText = sql;

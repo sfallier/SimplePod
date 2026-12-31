@@ -57,7 +57,50 @@ public sealed class PodcastStore
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
+        var showId = SaveFeed(connection, feedUrl, feed);
+        var show = ReadShows(connection, " WHERE id = $id", ("$id", showId)).Single();
+        transaction.Commit();
+        return show;
+    }
 
+    /// <summary>
+    /// Saves every show or none. Status only moves forward, from unplayed to partially played to played,
+    /// so importing again doesn't undo listening done since.
+    /// </summary>
+    public void SaveImport(IReadOnlyList<ShowImport> shows)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        foreach (var show in shows)
+        {
+            var existing = ReadShows(connection, " WHERE feed_url = $url", ("$url", show.FeedUrl)).SingleOrDefault();
+            var showId = show.Feed == null && existing != null
+                ? existing.Id
+                : SaveFeed(connection, show.FeedUrl, show.Feed ?? new ParsedFeed(show.Title, null, null, null, []));
+
+            using var command = Command(connection,
+                """
+                INSERT INTO episodes (show_id, guid, in_feed, play_state, position_ms)
+                VALUES ($show, $guid, 0, $state, $position)
+                ON CONFLICT (show_id, guid) DO UPDATE SET
+                    play_state = excluded.play_state, position_ms = excluded.position_ms
+                WHERE excluded.play_state > play_state
+                """,
+                ("$show", showId), ("$guid", null), ("$state", null), ("$position", null));
+            foreach (var (guid, status) in show.Statuses)
+            {
+                Set(command, "$guid", guid);
+                Set(command, "$state", (int)status.State);
+                Set(command, "$position", PositionMs(status));
+                command.ExecuteNonQuery();
+            }
+        }
+
+        transaction.Commit();
+    }
+
+    private static long SaveFeed(SqliteConnection connection, string feedUrl, ParsedFeed feed)
+    {
         using var saveShow = Command(connection,
             """
             INSERT INTO shows (feed_url, title, author, description, artwork_url)
@@ -97,9 +140,7 @@ public sealed class PodcastStore
             saveEpisode.ExecuteNonQuery();
         }
 
-        var show = ReadShows(connection, " WHERE id = $id", ("$id", showId)).Single();
-        transaction.Commit();
-        return show;
+        return showId;
     }
 
     public IReadOnlyList<Show> GetShows()
@@ -165,7 +206,7 @@ public sealed class PodcastStore
                 play_state = excluded.play_state, position_ms = excluded.position_ms
             """,
             ("$show", showId), ("$guid", guid), ("$state", (int)status.State),
-            ("$position", (long)Math.Ceiling(status.Position.TotalMilliseconds)));
+            ("$position", PositionMs(status)));
         command.ExecuteNonQuery();
     }
 
@@ -245,6 +286,8 @@ public sealed class PodcastStore
 
         return shows;
     }
+
+    private static long PositionMs(PlayStatus status) => (long)Math.Ceiling(status.Position.TotalMilliseconds);
 
     private static PlayStatus ReadStatus(SqliteDataReader reader, int column) => (PlayState)reader.GetInt32(column) switch
     {
