@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="SimplePod.App.Pages.LibraryPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:storage="clr-namespace:SimplePod.Core.Storage;assembly=SimplePod.Core"
+    Title="Library">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add" Clicked="OnAddClicked" />
+    </ContentPage.ToolbarItems>
+
+    <RefreshView x:Name="Refresher" Refreshing="OnRefreshing">
+        <CollectionView x:Name="Shows" SelectionMode="Single" SelectionChanged="OnShowSelected">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout x:Name="ShowsLayout" Orientation="Vertical" Span="1" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32" Spacing="8" VerticalOptions="Center">
+                    <Label Text="No podcasts yet" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    <Label Text="Tap Add and enter a podcast's feed address." HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="storage:Show">
+                    <Grid Padding="16,8" ColumnDefinitions="64,*,Auto" ColumnSpacing="12">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" HeightRequest="64" WidthRequest="64"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}">
+                            <Image Source="{Binding ArtworkUrl}" Aspect="AspectFill" SemanticProperties.Description="" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="16" MaxLines="2" LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding Author}" FontSize="13" Opacity="0.7" MaxLines="1" LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="{Binding UnplayedCount}" FontSize="14" Opacity="0.7" VerticalOptions="Center"
+                               SemanticProperties.Description="{Binding UnplayedCount, StringFormat='{0} unplayed'}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>
