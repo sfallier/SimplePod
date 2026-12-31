@@ -1,0 +1,9 @@
+<Project>
+  <!-- csc.exe refuses to start on unpatched Windows 11 21H2 (CET check), so run the same compiler through dotnet. See SPEC.md. -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('windows')) And '$([System.Environment]::OSVersion.Version.Build)' == '22000'">
+    <CscToolPath>$(MSBuildThisFileDirectory)build</CscToolPath>
+    <CscToolExe>csc-via-dotnet.cmd</CscToolExe>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <CETCompat>false</CETCompat>
+  </PropertyGroup>
+</Project>

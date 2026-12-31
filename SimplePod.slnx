@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SimplePod.App/SimplePod.App.csproj" />
+    <Project Path="src/SimplePod.Core/SimplePod.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SimplePod.Core.Tests/SimplePod.Core.Tests.csproj" />
+  </Folder>
+</Solution>
