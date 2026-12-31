@@ -52,11 +52,19 @@ public sealed class PlaybackQueue(PodcastStore store)
         }
     });
 
-    /// <summary>What the Next button plays: the queue first, then the next newer episode of the last played show.</summary>
+    /// <summary>
+    /// What the Next button plays: the queue first, then the next newer episode of the last played show unless it is already played.
+    /// </summary>
     public Episode? PeekNext()
     {
         var last = LastEpisode;
-        return Items.FirstOrDefault(e => e.Id != last?.Id) ?? (last == null ? null : store.FindNextNewer(last));
+        if (Items.FirstOrDefault(e => e.Id != last?.Id) is { } queued)
+        {
+            return queued;
+        }
+
+        var newer = last == null ? null : store.FindNextNewer(last);
+        return newer?.Status.State == PlayState.Played ? null : newer;
     }
 
     /// <summary>Call when an episode starts playing.</summary>
